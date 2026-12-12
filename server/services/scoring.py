@@ -7,6 +7,7 @@ SCORING_SYSTEM_DYNAMIC_STEP = "dynamic_step"
 SCORING_SYSTEM_PLACEMENT = "placement"
 SCORING_SYSTEM_FIXED_TABLE = "fixed_table"
 SCORING_SYSTEM_AUTO_TABLE = "auto_table"
+SCORING_SYSTEM_AUTO_TABLE_POSITIVE = "auto_table_positive"
 SCORING_SYSTEM_CUMULATIVE = "cumulative"
 
 SCORING_SYSTEMS = {
@@ -15,6 +16,7 @@ SCORING_SYSTEMS = {
     SCORING_SYSTEM_PLACEMENT,
     SCORING_SYSTEM_FIXED_TABLE,
     SCORING_SYSTEM_AUTO_TABLE,
+    SCORING_SYSTEM_AUTO_TABLE_POSITIVE,
     SCORING_SYSTEM_CUMULATIVE,
 }
 SCORING_SCOPES = {"category", "global"}
@@ -55,6 +57,7 @@ def normalize_scoring_system(raw: Any, fallback: str = SCORING_SYSTEM_DYNAMIC) -
         "fixed_table": SCORING_SYSTEM_FIXED_TABLE,
         "auto": SCORING_SYSTEM_AUTO_TABLE,
         "auto_table": SCORING_SYSTEM_AUTO_TABLE,
+        "auto_table_positive": SCORING_SYSTEM_AUTO_TABLE_POSITIVE,
         "relative_table": SCORING_SYSTEM_AUTO_TABLE,
         "games_table": SCORING_SYSTEM_AUTO_TABLE,
         "crossfit_games": SCORING_SYSTEM_AUTO_TABLE,
@@ -222,6 +225,9 @@ def compute_result_points(
         base = _table_points(config["table"], int(position))
     elif system == SCORING_SYSTEM_AUTO_TABLE:
         base = auto_table_points(int(position), int(total_ranked))
+    elif system == SCORING_SYSTEM_AUTO_TABLE_POSITIVE:
+        # Reserve an additional, unoccupied last place for zero points.
+        base = auto_table_points(int(position), int(total_ranked) + 1) if 0 < int(position) <= int(total_ranked) else 0
     elif system == SCORING_SYSTEM_CUMULATIVE:
         base = int(mark or 0)
     elif system == SCORING_SYSTEM_DYNAMIC_STEP:

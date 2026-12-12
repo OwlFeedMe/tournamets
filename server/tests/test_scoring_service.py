@@ -96,6 +96,21 @@ class ScoringServiceTest(unittest.TestCase):
         self.assertEqual([auto_table_points(position, 25) for position in (1, 2, 5, 6, 25)], [100, 95, 80, 76, 0])
         self.assertEqual(auto_table_points(1, 1), 100)
 
+    def test_positive_auto_table_reserves_zero_for_unoccupied_place(self):
+        comp = competition(scoring_system="auto_table_positive")
+        for count, expected in [(1, [100]), (2, [100, 50]), (4, [100, 75, 50, 25]), (5, [100, 80, 60, 40, 20]), (6, [100, 83, 66, 49, 32, 16])]:
+            with self.subTest(count=count):
+                points = [compute_result_points(position=position, total_ranked=count, mark=120, competition=comp) for position in range(1, count + 1)]
+                self.assertEqual(points, expected)
+        self.assertEqual(compute_missing_result_points(field_size=5, competition=comp), 0)
+        self.assertEqual(compute_result_points(position=6, total_ranked=5, mark=120, competition=comp), 0)
+
+    def test_open_override_keeps_fixed_marks_with_positive_auto_table(self):
+        comp = competition(scoring_system="auto_table_positive")
+        ph = phase(scoring_override_enabled=1, scoring_system="cumulative")
+        for mark in [0, 25, 60, 85, 100]:
+            self.assertEqual(compute_result_points(position=2, total_ranked=6, mark=mark, competition=comp, phase=ph), mark)
+
     def test_phase_weight_is_ignored_when_override_is_disabled(self):
         comp = competition(scoring_system="auto_table")
         ph = phase(scoring_override_enabled=0, scoring_weight_percent=200)

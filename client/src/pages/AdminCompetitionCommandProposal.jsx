@@ -3543,6 +3543,13 @@ function TeamsPanel({ bundle, reload, notify }) {
 
 const scoringModeOptions = [
   {
+    id: 'auto_table_positive',
+    label: '100 puntos con reparto proporcional',
+    summary: 'El primero recibe 100 puntos y el ultimo tambien suma.',
+    example: ['5 atletas', '1o = 100 pts', '2o = 80 pts', '5o = 20 pts'],
+    warning: 'El reparto usa un puesto adicional. Los no presentados reciben 0 puntos.',
+  },
+  {
     id: 'auto_table',
     label: 'Tipo CrossFit Games',
     summary: 'Usa la metodologia actual de Games: 1o recibe 100 pts y el ultimo 0.',
@@ -3651,6 +3658,7 @@ function previewPointsForScoring(config, position, totalRanked, mark) {
   if (system === 'placement') base = Number(position || 0)
   if (system === 'fixed_table') base = scoringTablePoints(config?.table || config?.scoring_table || defaultScoringTable, position)
   if (system === 'auto_table') base = autoTablePoints(position, totalRanked)
+  if (system === 'auto_table_positive') base = Number(position) > 0 && Number(position) <= Number(totalRanked) ? autoTablePoints(position, Number(totalRanked) + 1) : 0
   if (system === 'dynamic_step') base = Math.max(0, Number(totalRanked || 0) - Number(position || 0) + 1) * normalizePointStep(config?.point_step ?? config?.scoring_point_step)
   if (system === 'cumulative') base = Number(mark || 0)
   const weight = Number(config?.weight_percent ?? config?.scoring_weight_percent ?? 100)
@@ -3663,6 +3671,7 @@ function scoringPreviewLabel(config) {
   if (system === 'placement') return 'Posicion: menor total gana'
   if (system === 'fixed_table') return 'Tabla fija: mayor total gana'
   if (system === 'auto_table') return 'Tipo CrossFit Games: mayor total gana'
+  if (system === 'auto_table_positive') return '100 puntos con reparto proporcional: mayor total gana'
   if (system === 'cumulative') return String(config?.cumulative_direction || '').toLowerCase() === 'lower_wins' ? 'Acumulado: menor total gana' : 'Acumulado: mayor total gana'
   return 'Puntos dinamicos: mayor total gana'
 }

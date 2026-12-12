@@ -189,6 +189,7 @@ function previewPointsForScoring(config, position, totalRanked, mark) {
   if (system === 'placement') base = Number(position || 0)
   if (system === 'fixed_table') base = scoringTablePoints(config?.table, position)
   if (system === 'auto_table') base = autoTablePoints(position, totalRanked)
+  if (system === 'auto_table_positive') base = Number(position) > 0 && Number(position) <= Number(totalRanked) ? autoTablePoints(position, Number(totalRanked) + 1) : 0
   if (system === 'dynamic_step') base = Math.max(0, Number(totalRanked || 0) - Number(position || 0) + 1) * normalizePointStep(config?.point_step ?? config?.scoring_point_step)
   if (system === 'cumulative') base = Number(mark || 0)
   const weight = Number(config?.weight_percent ?? 100)

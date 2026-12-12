@@ -81,7 +81,7 @@ MODALITY_ALIAS = {
     "equipos": "teams",
     "por_equipo": "teams",
 }
-SCORING_SYSTEM_VALIDOS = {"dynamic_points", "dynamic_step", "placement", "fixed_table", "auto_table", "cumulative"}
+SCORING_SYSTEM_VALIDOS = {"dynamic_points", "dynamic_step", "placement", "fixed_table", "auto_table", "auto_table_positive", "cumulative"}
 COMPETITION_ASSET_DIR = Path(__file__).resolve().parents[1] / "uploads" / "competition_assets"
 COMPETITION_ASSET_DIR.mkdir(parents=True, exist_ok=True)
 COMPETITION_ASSET_SPECS = {
