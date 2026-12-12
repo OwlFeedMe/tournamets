@@ -15,6 +15,7 @@ from services.leaderboard_cache import (
     set_leaderboard_results_snapshot,
 )
 from services.scoring import (
+    phase_point_penalties,
     competition_total_lower_is_better,
     normalize_scoring_scope,
     normalize_scoring_tiebreak,
@@ -111,7 +112,7 @@ def _phase_lower_is_better(phase: CompetitionPhase | None) -> bool:
     return phase_type in {"tiempo", "posicion"}
 
 
-def _rank_by_category(rows, *, lower_is_better: bool = False, tiebreak: str = "best_positions") -> dict:
+def _rank_by_category(rows, *, lower_is_better: bool = False, tiebreak: str = "best_positions", result_positions: dict | None = None) -> dict:
     by_cat: dict[str, list] = defaultdict(list)
     for row in rows:
         entry = dict(row)
@@ -119,9 +120,12 @@ def _rank_by_category(rows, *, lower_is_better: bool = False, tiebreak: str = "b
 
     result: dict[str, list] = {}
     for cat, members in by_cat.items():
-        sorted_m = _sort_total_rows(members, lower_is_better=lower_is_better, tiebreak=tiebreak)
+        if result_positions is not None:
+            sorted_m = sorted(members, key=lambda row: (result_positions.get(row["id"]) is None, result_positions.get(row["id"]) or 999999, int(row["id"])))
+        else:
+            sorted_m = _sort_total_rows(members, lower_is_better=lower_is_better, tiebreak=tiebreak)
         for rank, p in enumerate(sorted_m, 1):
-            p["rank"] = rank
+            p["rank"] = (result_positions.get(p["id"]) or rank) if result_positions is not None else rank
         result[cat] = sorted_m
     return result
 
@@ -859,6 +863,10 @@ def _build_leaderboard_results_snapshot(competition_id: int, session: Session) -
             tiebreak_lower_is_better=phase_tiebreak_lower_is_better,
             tiebreak_enabled=bool(int(getattr(phase, "tie_break_enabled", 0) or 0)),
         ) if show_individual else []
+        result_positions = {
+            row["id"]: (ind_points_per_phase.get((int(phase.id), row["id"])) or {}).get("best_position")
+            for row in phase_rows
+        } if phase_point_penalties(phase) else None
         phase_mode = (phase.team_result_mode or "sum_two").strip().lower()
         if phase_mode not in {"sum_two", "single_member", "total"}:
             phase_mode = "sum_two"
@@ -902,7 +910,7 @@ def _build_leaderboard_results_snapshot(competition_id: int, session: Session) -
             "descripcion": phase.descripcion,
             "allow_multiple_results": phase.allow_multiple_results,
             "team_result_mode": phase_mode,
-            "individual": _rank_by_category(phase_rows, lower_is_better=comp_lower_is_better, tiebreak=comp_tiebreak) if (getattr(phase, "modality", "individual") or "individual") == "individual" and show_individual else {},
+            "individual": _rank_by_category(phase_rows, lower_is_better=comp_lower_is_better, tiebreak=comp_tiebreak, result_positions=result_positions) if (getattr(phase, "modality", "individual") or "individual") == "individual" and show_individual else {},
             "teams": team_phase_rows if (getattr(phase, "modality", "individual") or "individual") == "teams" and team_enabled else [],
             "scoring_parts": [],
         }

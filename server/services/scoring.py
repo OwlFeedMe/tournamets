@@ -251,22 +251,27 @@ def compute_missing_result_points(
     return int(round(penalty_position * int(config["weight_percent"]) / 100))
 
 
-def apply_result_point_penalty(points: int, user_id: int | None, phase: Any = None) -> int:
-    """Deduct an organizer's per-athlete penalty after automatic scoring."""
-    base = int(points)
-    if phase is None or user_id is None:
-        return base
+def phase_point_penalties(phase: Any = None) -> dict:
+    if phase is None:
+        return {}
     rules = getattr(phase, "scoring_rules", None)
     if isinstance(rules, str):
         try:
             rules = json.loads(rules)
         except (ValueError, TypeError):
-            return base
+            return {}
     if not isinstance(rules, dict):
-        return base
+        return {}
     penalties = rules.get("point_penalties")
-    if not isinstance(penalties, dict):
+    return penalties if isinstance(penalties, dict) else {}
+
+
+def apply_result_point_penalty(points: int, user_id: int | None, phase: Any = None) -> int:
+    """Deduct an organizer's per-athlete penalty after automatic scoring."""
+    base = int(points)
+    if user_id is None:
         return base
+    penalties = phase_point_penalties(phase)
     entry = penalties.get(str(user_id))
     if not isinstance(entry, dict):
         return base
