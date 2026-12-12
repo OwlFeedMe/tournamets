@@ -31,6 +31,7 @@ from phase_status import recompute_and_persist_phase_status
 from services.leaderboard_cache import invalidate_leaderboard_results_snapshot
 from services.result_notifications import notify_result_saved
 from services.scoring import (
+    apply_result_point_penalty,
     compute_missing_result_points,
     compute_result_points,
     normalize_scoring_scope,
@@ -453,7 +454,7 @@ def _recompute_phase_positions_and_points(session: Session, competition_id: int,
                 )
                 for r in positioned_items:
                     r.posicion = position
-                    r.puntos = int(pts)
+                    r.puntos = apply_result_point_penalty(int(pts), r.user_id, phase)
                     session.add(r)
     else:
         total = len(with_metric)
@@ -474,7 +475,7 @@ def _recompute_phase_positions_and_points(session: Session, competition_id: int,
             )
             for r in positioned_items:
                 r.posicion = position
-                r.puntos = int(pts)
+                r.puntos = apply_result_point_penalty(int(pts), r.user_id, phase)
                 session.add(r)
     for r in without_metric:
         is_dns = (getattr(r, "result_status", "") or "").strip().lower() == "dns"

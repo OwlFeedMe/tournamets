@@ -9,6 +9,7 @@ if str(SERVER_PATH) not in sys.path:
     sys.path.insert(0, str(SERVER_PATH))
 
 from services.scoring import (
+    apply_result_point_penalty,
     auto_table_points,
     compute_missing_result_points,
     compute_result_points,
@@ -46,6 +47,20 @@ def phase(**overrides):
 
 
 class ScoringServiceTest(unittest.TestCase):
+    def test_athlete_penalty_preserves_automatic_score_for_other_athletes(self):
+        ph = phase(scoring_rules='{"point_penalties":{"336":{"points":20,"reason":"Presentacion tardia"}}}')
+        comp = competition(scoring_system="auto_table_positive")
+        for _ in range(2):
+            base = compute_result_points(position=1, total_ranked=5, mark=1070, competition=comp, phase=ph)
+            self.assertEqual(apply_result_point_penalty(base, 336, ph), 80)
+        self.assertEqual(apply_result_point_penalty(100, 318, ph), 100)
+        self.assertEqual(apply_result_point_penalty(0, 336, ph), 0)
+
+    def test_point_penalty_ignores_legacy_rules_and_invalid_deductions(self):
+        for rules in [None, '[{"rank":1,"points":100}]', 'bad json', '{"point_penalties":{"336":{"points":-20}}}', '{"point_penalties":{"336":{"points":"invalid"}}}']:
+            self.assertEqual(apply_result_point_penalty(100, 336, phase(scoring_rules=rules)), 100)
+        self.assertEqual(apply_result_point_penalty(10, 336, phase(scoring_rules={"point_penalties":{"336":{"points":20}}})), 0)
+
     def test_dynamic_points_decrease_by_position(self):
         points = compute_result_points(position=2, total_ranked=10, mark=120, competition=competition())
 
