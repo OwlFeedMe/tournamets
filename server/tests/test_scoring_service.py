@@ -47,6 +47,34 @@ def phase(**overrides):
 
 
 class ScoringServiceTest(unittest.TestCase):
+    def test_virtual_category_field_preserves_other_categories_and_open(self):
+        comp = competition(scoring_system="auto_table_positive")
+        ph = phase(scoring_rules='{"category_field_sizes":{"Avanzado Femenino":4}}')
+        def points(pos, total=2, category="Avanzado Femenino", event=ph):
+            return compute_result_points(position=pos, total_ranked=total, mark=100,
+                                         competition=comp, phase=event, category=category)
+        self.assertEqual([points(i, 4) for i in range(1, 5)], [100, 75, 50, 25])
+        self.assertEqual(points(2), 75)
+        self.assertEqual(points(1, 1), 100)
+        self.assertEqual(points(2, category="Avanzado Masculino"), 50)
+        self.assertEqual(points(3), 0)
+        self.assertEqual(points(6, 6), 16)
+        cumulative = phase(scoring_override_enabled=1, scoring_system="cumulative",
+                           scoring_rules=ph.scoring_rules)
+        self.assertEqual(points(2, event=cumulative), 100)
+
+    def test_virtual_field_ignores_invalid_rules_and_global_scoring(self):
+        comp = competition(scoring_system="auto_table_positive")
+        for rules in [None, 'bad json', '[]', {"category_field_sizes":{"Women":True}},
+                      {"category_field_sizes":{"Women":-4}},
+                      {"category_field_sizes":{"Women":"4"}}]:
+            self.assertEqual(compute_result_points(position=2, total_ranked=2, mark=1,
+                competition=comp, phase=phase(scoring_rules=rules), category="Women"), 50)
+        comp.scoring_scope = "global"
+        self.assertEqual(compute_result_points(position=2, total_ranked=2, mark=1,
+            competition=comp, phase=phase(scoring_rules={"category_field_sizes":{"Women":4}}),
+            category="Women"), 50)
+
     def test_athlete_penalty_preserves_automatic_score_for_other_athletes(self):
         ph = phase(scoring_rules='{"point_penalties":{"336":{"points":20,"reason":"Presentacion tardia"}}}')
         comp = competition(scoring_system="auto_table_positive")

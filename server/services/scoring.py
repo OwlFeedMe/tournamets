@@ -212,6 +212,7 @@ def compute_result_points(
     mark: int | None,
     competition: Any,
     phase: Any = None,
+    category: str | None = None,
 ) -> int:
     config = phase_scoring_config(competition, phase)
     system = config["system"]
@@ -227,7 +228,19 @@ def compute_result_points(
         base = auto_table_points(int(position), int(total_ranked))
     elif system == SCORING_SYSTEM_AUTO_TABLE_POSITIVE:
         # Reserve an additional, unoccupied last place for zero points.
-        base = auto_table_points(int(position), int(total_ranked) + 1) if 0 < int(position) <= int(total_ranked) else 0
+        field_size = int(total_ranked)
+        if category and config["scope"] == "category":
+            rules = getattr(phase, "scoring_rules", None)
+            if isinstance(rules, str):
+                try:
+                    rules = json.loads(rules)
+                except (ValueError, TypeError):
+                    rules = None
+            sizes = rules.get("category_field_sizes") if isinstance(rules, dict) else None
+            configured = sizes.get(category) if isinstance(sizes, dict) else None
+            if isinstance(configured, int) and not isinstance(configured, bool) and configured > 0:
+                field_size = max(field_size, configured)
+        base = auto_table_points(int(position), field_size + 1) if 0 < int(position) <= int(total_ranked) else 0
     elif system == SCORING_SYSTEM_CUMULATIVE:
         base = int(mark or 0)
     elif system == SCORING_SYSTEM_DYNAMIC_STEP:
