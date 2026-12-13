@@ -435,7 +435,7 @@ def _recompute_phase_positions_and_points(session: Session, competition_id: int,
             category = row_category[id(r)]
             grouped_rows.setdefault(category, []).append(r)
 
-        for category_rows in grouped_rows.values():
+        for category, category_rows in grouped_rows.items():
             total = len(category_rows)
             for position, positioned_items in _ranked_position_groups(
                 category_rows,
@@ -451,6 +451,7 @@ def _recompute_phase_positions_and_points(session: Session, competition_id: int,
                     mark=positioned_items[0].marca if positioned_items else None,
                     competition=comp,
                     phase=phase,
+                    category=category,
                 )
                 for r in positioned_items:
                     r.posicion = position
