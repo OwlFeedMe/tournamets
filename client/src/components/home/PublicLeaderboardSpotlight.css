@@ -1,0 +1,52 @@
+.fr-public-board {
+  --board-accent: #FF6B00;
+  --board-text: #F5F7FA;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(24px, 5vw, 44px) 18px;
+  margin-bottom: 22px;
+  border: 1px solid #FF6B00;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, rgba(255, 107, 0, .18), transparent 70%), #171B21;
+  color: var(--board-text);
+  text-align: center;
+  min-width: 0;
+}
+.fr-public-board__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #00C2A8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.fr-public-board h2 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 46px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.fr-public-board p { margin: 0; color: #AAB2C0; line-height: 1.5; }
+.fr-public-board__cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 380px);
+  min-height: 58px;
+  padding: 16px 22px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--board-accent), #FF9A3D);
+  color: #090B0E;
+  font-size: 20px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.fr-public-board__cta:hover { background: #E45E00; }
+.fr-public-board__cta:focus-visible { outline: 3px solid var(--board-text); outline-offset: 5px; }
+.fr-public-board__access { color: #AAB2C0; font-size: 12px; }

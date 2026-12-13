@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import ParticipationTasks from '../components/home/ParticipationTasks'
+import PublicLeaderboardSpotlight, { isLiveCompetition } from '../components/home/PublicLeaderboardSpotlight'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Bell, CalendarDays, CheckCircle2, Clock3, Flame, MapPin, Medal, QrCode, TrendingDown, TrendingUp, Trash2, X } from 'lucide-react'
 import api from '../api/axios'
@@ -1044,6 +1045,7 @@ function PersonalHome({
 
   if (!primaryCompetition || !hasCurrentOrFuture) {
     const hasOpenCompetitions = publicCompetitions.some((competition) => competition.enrollment_open)
+    if (!hasOpenCompetitions && publicCompetitions.some((competition) => isLiveCompetition(competition))) return null
     if (!hasOpenCompetitions) {
       const finishedCompetitions = selectFinishedCompetitions([...publicCompetitions, ...myComps])
       const participatedIds = new Set(
@@ -1470,6 +1472,9 @@ export default function HomeVariants({ variant = 1 }) {
   return (
     <div style={{ minHeight: '100vh', background: homePageBg, color: premium.text }}>
       <div style={{ maxWidth: APP_CONTENT_MAX_WIDTH, margin: '0 auto', padding: isMobile ? '18px 14px 112px' : '24px 18px 72px' }}>
+        {!loading && competitions.filter((competition) => isLiveCompetition(competition)).map((competition) => (
+          <PublicLeaderboardSpotlight key={competition.id} competition={competition} />
+        ))}
         {session && isAthlete && userId ? (
           <>
             <ParticipationTasks competitions={myComps} />

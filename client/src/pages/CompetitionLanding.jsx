@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, Clock, Globe, Info, Instagram, MapPin, Medal, MessageCircle, Phone, ShieldCheck, Ticket, Users, Youtube } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '../api/axios'
+import PublicLeaderboardSpotlight from '../components/home/PublicLeaderboardSpotlight'
 import CompetitionRosterPanel from '../components/competition/CompetitionRosterPanel'
 import { SkeletonBlock, SkeletonCardGrid, SkeletonMetricGrid } from '../components/layout/Skeleton'
 import { getHomePath, useAuth } from '../context/AuthContext'
@@ -872,6 +873,7 @@ export default function CompetitionLanding() {
           </div>
         ) : competition ? (
           <>
+            <PublicLeaderboardSpotlight competition={competition} />
             <section style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '0.72fr 1.28fr', gap: 14, marginBottom: 18 }}>
               <div
                 className="fr-cut-card"
